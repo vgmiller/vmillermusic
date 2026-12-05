@@ -1,30 +1,7 @@
-from django import forms
 from django.contrib import admin
 from django.forms import ModelChoiceField
-from django.utils.safestring import mark_safe
 
 from music.models import Composer, Concert, Ensemble, Movement, Piece, Program, ProgramSlot, Venue
-
-TIME_QUICK_OPTIONS = ["02:00 PM", "05:00 PM", "06:00 PM", "07:00 PM", "07:30 PM", "08:00 PM"]
-
-
-class TimeInputWithDatalist(forms.TimeInput):
-    def render(self, name, value, attrs=None, renderer=None):
-        attrs = {**(attrs or {}), "list": f"{name}-quick-times"}
-        options = "".join(f'<option value="{option}">' for option in TIME_QUICK_OPTIONS)
-        datalist = f'<datalist id="{attrs["list"]}">{options}</datalist>'
-        return mark_safe(str(super().render(name, value, attrs, renderer)) + datalist)
-
-
-class ConcertAdminForm(forms.ModelForm):
-    time = forms.TimeField(
-        widget=TimeInputWithDatalist(format="%I:%M %p"),
-        input_formats=["%I:%M %p", "%H:%M:%S", "%H:%M"],
-    )
-
-    class Meta:
-        model = Concert
-        fields = "__all__"
 
 
 class PieceAdmin(admin.ModelAdmin):
@@ -121,13 +98,15 @@ admin.site.register(ProgramSlot, ProgramSlotAdmin)
 
 
 class ConcertAdmin(admin.ModelAdmin):
-    form = ConcertAdminForm
     list_display = (
         "date",
         "get_ensembleName",
         "programNote",
     )
     ordering = ["-date"]
+
+    class Media:
+        js = ("music/admin_concert_time.js",)
 
     def get_ensembleName(self, obj):
         return obj.ensemble.name
