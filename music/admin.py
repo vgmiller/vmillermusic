@@ -1,7 +1,25 @@
+from django import forms
 from django.contrib import admin
 from django.forms import ModelChoiceField
 
 from music.models import Composer, Concert, Ensemble, Movement, Piece, Program, ProgramSlot, Venue
+
+TIME_CHOICES = [
+    ("14:00", "02:00 PM"),
+    ("17:00", "05:00 PM"),
+    ("18:00", "06:00 PM"),
+    ("19:00", "07:00 PM"),
+    ("19:30", "07:30 PM"),
+    ("20:00", "08:00 PM"),
+]
+
+
+class ConcertAdminForm(forms.ModelForm):
+    time = forms.TypedChoiceField(choices=TIME_CHOICES, coerce=str)
+
+    class Meta:
+        model = Concert
+        fields = "__all__"
 
 
 class PieceAdmin(admin.ModelAdmin):
@@ -98,6 +116,7 @@ admin.site.register(ProgramSlot, ProgramSlotAdmin)
 
 
 class ConcertAdmin(admin.ModelAdmin):
+    form = ConcertAdminForm
     list_display = (
         "date",
         "get_ensembleName",
