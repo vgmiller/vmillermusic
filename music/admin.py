@@ -4,18 +4,22 @@ from django.forms import ModelChoiceField
 
 from music.models import Composer, Concert, Ensemble, Movement, Piece, Program, ProgramSlot, Venue
 
-TIME_CHOICES = [
-    ("14:00", "02:00 PM"),
-    ("17:00", "05:00 PM"),
-    ("18:00", "06:00 PM"),
-    ("19:00", "07:00 PM"),
-    ("19:30", "07:30 PM"),
-    ("20:00", "08:00 PM"),
-]
+TIME_QUICK_OPTIONS = ["02:00 PM", "05:00 PM", "06:00 PM", "07:00 PM", "07:30 PM", "08:00 PM"]
+
+
+class TimeInputWithDatalist(forms.TimeInput):
+    def render(self, name, value, attrs=None, renderer=None):
+        attrs = {**(attrs or {}), "list": f"{name}-quick-times"}
+        options = "".join(f'<option value="{option}">' for option in TIME_QUICK_OPTIONS)
+        datalist = f'<datalist id="{attrs["list"]}">{options}</datalist>'
+        return super().render(name, value, attrs, renderer) + datalist
 
 
 class ConcertAdminForm(forms.ModelForm):
-    time = forms.TypedChoiceField(choices=TIME_CHOICES, coerce=str)
+    time = forms.TimeField(
+        widget=TimeInputWithDatalist(format="%I:%M %p"),
+        input_formats=["%I:%M %p", "%H:%M:%S", "%H:%M"],
+    )
 
     class Meta:
         model = Concert
