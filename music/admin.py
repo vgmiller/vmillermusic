@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 from django.forms import ModelChoiceField
+from django.utils.safestring import mark_safe
 
 from music.models import Composer, Concert, Ensemble, Movement, Piece, Program, ProgramSlot, Venue
 
@@ -12,7 +13,7 @@ class TimeInputWithDatalist(forms.TimeInput):
         attrs = {**(attrs or {}), "list": f"{name}-quick-times"}
         options = "".join(f'<option value="{option}">' for option in TIME_QUICK_OPTIONS)
         datalist = f'<datalist id="{attrs["list"]}">{options}</datalist>'
-        return super().render(name, value, attrs, renderer) + datalist
+        return mark_safe(str(super().render(name, value, attrs, renderer)) + datalist)
 
 
 class ConcertAdminForm(forms.ModelForm):
